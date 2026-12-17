@@ -49,3 +49,11 @@ npm run build
 ## License
 
 This project is distributed under the AGPL-3.0 license. Review the license and the obligations that apply to redistributed or network-deployed versions before shipping.
+
+## Project files
+
+- [package.json](package.json)
+- [docker-compose.yml](docker-compose.yml)
+- [tests](tests)
+- [backend](backend)
+- [frontend](frontend)

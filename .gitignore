@@ -4,11 +4,8 @@ Thumbs.db
 
 # 环境变量（保护敏感信息）
 .env
-.env.local
-.env.*.local
-.env.development
-.env.test
-.env.production
+.env.*
+!.env.example
 
 # Python
 __pycache__/
@@ -51,7 +48,13 @@ mytest/
 
 # 日志文件
 backend/logs/
+backend/*.log
 *.log
+
+# 数据库
+*.db
+*.sqlite
+*.sqlite3
 
 # 上传文件
 backend/uploads/

@@ -3,6 +3,7 @@ Agent User Backend - Flask应用工厂
 """
 
 import os
+import re
 import warnings
 
 # 抑制 multiprocessing resource_tracker 的警告（来自第三方库如 transformers）
@@ -39,8 +40,26 @@ def create_app(config_class=Config):
         logger.info("Agent User Backend 启动中...")
         logger.info("=" * 50)
     
-    # 启用CORS
-    CORS(app, resources={r"/api/*": {"origins": "*"}})
+    # 启用CORS（支持 Vercel 部署域名、自定义前端域名与本地开发）
+    allowed_origins: list[object] = [
+        re.compile(r"^https://.*\.vercel\.app$"),
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ]
+    for env_key in ("FRONTEND_URL", "ALLOWED_ORIGINS"):
+        raw = os.environ.get(env_key, "")
+        for origin in raw.split(","):
+            cleaned = origin.strip().rstrip("/")
+            if cleaned and cleaned not in allowed_origins:
+                allowed_origins.append(cleaned)
+
+    CORS(
+        app,
+        resources={r"/*": {"origins": allowed_origins}},
+        supports_credentials=True,
+    )
     
     # 注册模拟进程清理函数（确保服务器关闭时终止所有模拟进程）
     from .services.simulation_runner import SimulationRunner
@@ -70,6 +89,7 @@ def create_app(config_class=Config):
     
     # 健康检查
     @app.route('/health')
+    @app.route('/api/health')
     def health():
         return {'status': 'ok', 'service': 'Agent User Backend'}
     

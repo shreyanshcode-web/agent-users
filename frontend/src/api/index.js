@@ -1,9 +1,26 @@
 import axios from 'axios'
 import i18n from '../i18n'
 
+const RENDER_PRODUCTION_API_URL = 'https://agent-users-api.onrender.com'
+const LOCAL_API_URL = 'http://localhost:5001'
+
+function resolveApiBaseUrl() {
+  const configured = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL
+  if (configured && configured.trim()) {
+    return configured.trim().replace(/\/+$/, '')
+  }
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname
+    if (host === 'localhost' || host === '127.0.0.1') {
+      return LOCAL_API_URL
+    }
+  }
+  return import.meta.env.PROD ? RENDER_PRODUCTION_API_URL : LOCAL_API_URL
+}
+
 // 创建axios实例
 const service = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5001',
+  baseURL: resolveApiBaseUrl(),
   timeout: 300000, // 5分钟超时（本体生成可能需要较长时间）
   headers: {
     'Content-Type': 'application/json'
